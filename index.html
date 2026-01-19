@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Échelle CHEOPS – Score automatique</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body{font-family:Arial,sans-serif;background:#f6f7f9;margin:0;padding:20px;color:#111}
+  .page{max-width:1000px;margin:auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .badge{display:inline-block;padding:6px 12px;border-radius:999px;background:#eee;margin-right:8px;font-size:14px}
+  h1{margin:10px 0 6px 0}
+  .subtitle{opacity:.8;margin:0 0 16px 0}
+  .desc{font-size:14px;opacity:.88;line-height:1.4}
+  .scoreRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+  .box{border:1px solid #e6e6e6;border-radius:12px;padding:14px;background:#fff}
+  .box .label{font-size:13px;opacity:.75;margin-bottom:6px}
+  .box .value{font-size:30px;font-weight:800}
+  .alert{color:#b00020;font-weight:800}
+  .ok{color:#1a7f37;font-weight:800}
+  table{width:100%;border-collapse:collapse;margin-top:14px}
+  th,td{border:1px solid #ddd;padding:10px;vertical-align:top}
+  th{background:#f0f0f0;text-align:left}
+  .opts{display:grid;gap:6px}
+  label.opt{display:flex;gap:8px;align-items:flex-start;border:1px solid #eee;border-radius:10px;padding:8px;background:#fafafa;cursor:pointer}
+  label.opt input{margin-top:3px}
+  .actions{margin:12px 0;display:flex;gap:10px;flex-wrap:wrap}
+  button{padding:10px 12px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer}
+  @media print{.actions{display:none}body{background:#fff}}
+</style>
+</head>
+
+<body>
+<div class="page">
+  <span class="badge">Douleur aiguë</span>
+  <span class="badge">1 – 7 ans</span>
+
+  <h1>ÉCHELLE CHEOPS</h1>
+  <p class="subtitle">Children’s Hospital of Eastern Ontario Pain Scale</p>
+
+  <p class="desc">
+    Échelle comportementale : <strong>douleur des soins</strong> (non recommandée hors soins).
+    Score <strong>4 (normal) à 13 (maximum)</strong>. <strong>Seuil de traitement : 8</strong>. :contentReference[oaicite:1]{index=1}
+  </p>
+
+  <div class="scoreRow">
+    <div class="box">
+      <div class="label">Score total CHEOPS (4–13)</div>
+      <div class="value" id="score">—</div>
+      <div class="desc" id="need">Coche 1 réponse dans chaque item.</div>
+    </div>
+    <div class="box">
+      <div class="label">Interprétation</div>
+      <div class="desc" id="interp">—</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" onclick="resetAll()">Réinitialiser</button>
+    <button type="button" onclick="window.print()">Imprimer</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Item</th><th>Choix</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Pleurs</strong></td>
+        <td class="opts">
+          <label class="opt"><input type="radio" name="pleurs" value="1" onchange="calc()">1 – pas de pleurs</label>
+          <label class="opt"><input type="radio" name="pleurs" value="2" onchange="calc()">2 – gémissements ou pleurs</label>
+          <label class="opt"><input type="radio" name="pleurs" value="3" onchange="calc()">3 – cris perçants ou hurlements</label>
+        </td>
+      </tr>
+
+      <tr>
+        <td><strong>Visage</strong></td>
+        <td class="opts">
+          <label class="opt"><input type="radio" name="visage" value="0" onchange="calc()">0 – sourire</label>
+          <label class="opt"><input type="radio" name="visage" value="1" onchange="calc()">1 – visage calme, neutre</label>
+          <label class="opt"><input type="radio" name="visage" value="2" onchange="calc()">2 – grimace</label>
+        </td>
+      </tr>
+
+      <tr>
+        <td><strong>Plaintes verbales</strong></td>
+        <td class="opts">
+          <label class="opt"><input type="radio" name="verbal" value="0" onchange="calc()">0 – parle sans se plaindre</label>
+          <label class="opt"><input type="radio" name="verbal" value="1" onchange="calc()">1 – se plaint mais pas de douleur</label>
+          <label class="opt"><input type="radio" name="verbal" value="2" onchange="calc()">2 – se plaint de douleur</label>
+        </td>
+      </tr>
+
+      <tr>
+        <td><strong>Corps (torse)</strong></td>
+        <td class="opts">
+          <label class="opt"><input type="radio" name="corps" value="1" onchange="calc()">1 – corps calme, au repos</label>
+          <label class="opt"><input type="radio" name="corps" value="2" onchange="calc()">2 – change de position/s’agite, arqué/rigide/tremblant, redressé, ou attaché</label>
+        </td>
+      </tr>
+
+      <tr>
+        <td><strong>Mains (touchent la plaie ?)</strong></td>
+        <td class="opts">
+          <label class="opt"><input type="radio" name="mains" value="1" onchange="calc()">1 – n’avance pas la main vers la plaie</label>
+          <label class="opt"><input type="radio" name="mains" value="2" onchange="calc()">2 – touche/agrippe la plaie, ou mains attachées</label>
+        </td>
+      </tr>
+
+      <tr>
+        <td><strong>Jambes</strong></td>
+        <td class="opts">
+          <label class="opt"><input type="radio" name="jambes" value="1" onchange="calc()">1 – relâchées ou mouvements doux</label>
+          <label class="opt"><input type="radio" name="jambes" value="2" onchange="calc()">2 – se tord/donne des coups, jambes relevées/redressées, se lève/s’accroupit/s’agenouille, ou jambes attachées</label>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="desc" style="margin-top:14px">
+    Réf : McGrath P. et al. 1985 — Traduction Pédiadol 2000. :contentReference[oaicite:2]{index=2}
+  </p>
+</div>
+
+<script>
+function get(name){
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? parseInt(el.value, 10) : null;
+}
+
+function calc(){
+  const keys = ["pleurs","visage","verbal","corps","mains","jambes"];
+  const vals = keys.map(k => get(k));
+
+  const scoreEl = document.getElementById("score");
+  const needEl = document.getElementById("need");
+  const interpEl = document.getElementById("interp");
+
+  if (vals.some(v => v === null)){
+    scoreEl.textContent = "—";
+    needEl.textContent = "Coche 1 réponse dans chaque item.";
+    interpEl.textContent = "—";
+    return;
+  }
+
+  const total = vals.reduce((a,b)=>a+b,0);
+  scoreEl.textContent = String(total);
+  needEl.textContent = "Score calculé automatiquement.";
+
+  if (total >= 8){
+    interpEl.innerHTML = `<span class="alert">≥ 8 : seuil de traitement</span>`;
+  } else {
+    interpEl.innerHTML = `<span class="ok">&lt; 8</span>`;
+  }
+}
+
+function resetAll(){
+  document.querySelectorAll('input[type="radio"]:checked').forEach(r => r.checked = false);
+  calc();
+}
+
+calc();
+</script>
+</body>
+</html>
